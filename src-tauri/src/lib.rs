@@ -349,6 +349,15 @@ fn decrypt_entries(
     serde_json::from_slice(&plaintext).map_err(|e| e.to_string())
 }
 
+// Cierto si la app corre instalada desde Microsoft Store (paquete MSIX): ahí viven en la carpeta WindowsApps.
+// En esa versión actualiza la tienda, así que el actualizador propio y el inicio con Windows se ocultan.
+#[tauri::command]
+fn is_store_build() -> bool {
+    std::env::current_exe()
+        .map(|p| p.to_string_lossy().to_lowercase().contains("\\windowsapps\\"))
+        .unwrap_or(false)
+}
+
 #[tauri::command]
 fn vault_exists(app_handle: tauri::AppHandle) -> bool {
     vault_path(&app_handle).exists()
@@ -3966,6 +3975,7 @@ pub fn run() {
             key: Mutex::new(None),
         })
         .invoke_handler(tauri::generate_handler![
+            is_store_build,
             vault_exists,
             create_vault,
             unlock_vault,

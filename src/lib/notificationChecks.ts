@@ -4,6 +4,7 @@
 // Cada aviso lleva una clave que impide repetirlo (por versión, por mes...).
 import { invoke } from "@tauri-apps/api/core";
 import { check } from "@tauri-apps/plugin-updater";
+import { isStoreBuild } from "@/lib/storeBuild";
 import { addNotification, backupReferenceDate, getLastBackup, getNotificationPrefs, notify } from "@/lib/notifications";
 import { BackupConfig } from "@/lib/backupSettings";
 
@@ -62,6 +63,7 @@ function monthKey(date = new Date()): string {
 }
 
 async function checkUpdate() {
+  if (await isStoreBuild()) return;
   const update = await check();
   if (!update) return;
   const notes = (update.body ?? "").trim().slice(0, MAX_RELEASE_NOTES);

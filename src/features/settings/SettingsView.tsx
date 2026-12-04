@@ -1,4 +1,5 @@
 import { useState, useRef, useEffect } from "react";
+import { isStoreBuild } from "@/lib/storeBuild";
 import { invoke } from "@tauri-apps/api/core";
 import { useTranslation } from "react-i18next";
 import { Card, CardDescription, CardTitle } from "@/components/ui/card";
@@ -1672,6 +1673,10 @@ export function SettingsView({
   const { saveActivity } = useActivity();
   const { status: updaterStatus } = useUpdater();
   const [appVersion, setAppVersion] = useState("");
+  const [storeBuild, setStoreBuild] = useState(false);
+  useEffect(() => {
+    isStoreBuild().then(setStoreBuild);
+  }, []);
   const [deleteStep, setDeleteStep] = useState<DeleteStep>("confirm");
   const [masterPassword, setMasterPassword] = useState("");
   const [confirmText, setConfirmText] = useState("");
@@ -1993,6 +1998,7 @@ export function SettingsView({
           </div>
         </Card>
 
+        {!storeBuild && (
         <Card className="p-5 rounded-xl">
           <div>
             <CardTitle className="text-base flex items-center gap-2 mb-3">
@@ -2032,6 +2038,7 @@ export function SettingsView({
             </div>
           </div>
         </Card>
+        )}
 
         <Card className="p-5 rounded-xl">
           <div>

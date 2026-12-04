@@ -1,6 +1,7 @@
 import { useSyncExternalStore } from "react";
 import { check, type Update } from "@tauri-apps/plugin-updater";
 import { relaunch } from "@tauri-apps/plugin-process";
+import { isStoreBuild } from "@/lib/storeBuild";
 
 export type UpdaterStatus = "idle" | "checking" | "available" | "downloading";
 
@@ -60,6 +61,8 @@ function writeDismissedVersion(version: string) {
 
 export async function checkForUpdates(options: { manual: boolean }): Promise<CheckResult> {
   if (state.status === "checking" || state.status === "downloading") return "busy";
+  // Desde Microsoft Store actualiza la tienda, no la app.
+  if (await isStoreBuild()) return "upToDate";
 
   if (state.status === "available" && options.manual) {
     setState({ dialogOpen: true });
